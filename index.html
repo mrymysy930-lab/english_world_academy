@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English World Academy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1ff;color:#30304a;font-family:Tahoma,Arial}
+header{background:linear-gradient(120deg,#684bc3,#a58be9);color:white;padding:22px;text-align:center;border-radius:0 0 28px 28px}
+header h1{margin:5px;font-size:30px}
+header p{margin:7px}
+main{max-width:1050px;margin:auto;padding:15px}
+.card{background:white;border-radius:22px;padding:20px;margin:15px 0;box-shadow:0 5px 20px #4b3b7710}
+.hero{background:linear-gradient(120deg,#ffedbd,#ffd9e9);border-radius:24px;padding:22px;text-align:center}
+.mascot{font-size:78px;animation:float 2s infinite ease-in-out}
+@keyframes float{50%{transform:translateY(-9px)}}
+h2,h3{color:#7052c4}
+button{border:0;background:#7658cb;color:white;padding:12px 17px;border-radius:12px;margin:5px;font-size:15px;cursor:pointer}
+button:hover{filter:brightness(.92)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.green{background:#36ad83}.orange{background:#f28e70}.gold{background:#f1bd4d;color:#493815}.light{background:#eee9ff;color:#4d3a82}
+input,select{width:95%;max-width:420px;padding:13px;margin:7px;border:2px solid #e5def8;border-radius:12px;font-size:16px}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px}
+.tile{background:#f1edff;border-radius:18px;padding:17px;text-align:center;cursor:pointer;border:2px solid transparent}
+.tile:hover{border-color:#a58be9}
+.emoji{font-size:45px;display:block;margin-bottom:8px}
+.small{font-size:13px;color:#777}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.tag{display:inline-block;background:#eee9ff;color:#6547b6;padding:6px 11px;border-radius:20px;font-size:13px}
+.answer{display:block;width:95%;max-width:430px;margin:9px auto;background:#eee9ff;color:#483777}
+.big{font-size:30px;color:#7052c4;font-weight:bold}
+.bar{height:13px;background:#eee;border-radius:20px;overflow:hidden}
+#progressBar{height:100%;width:0;background:#36ad83}
+#feedback{min-height:28px;font-weight:bold;color:#27936d}
+.wordcard{background:#faf8ff;padding:15px;border-radius:15px;margin:9px 0}
+.wordcard b{font-size:20px;color:#7052c4}
+.lesson{background:#f8f5ff;border-right:5px solid #8d70db;padding:14px;border-radius:12px;margin:10px 0;text-align:right}
+hr{border:0;border-top:1px solid #eee;margin:18px 0}
+footer{text-align:center;padding:25px;color:#888}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌈 English World Academy</h1>
+<p>Learn English • Explore • Achieve</p>
+</header>
+
+<main>
+
+<!-- البداية -->
+<section id="welcome" class="hero">
+ <div class="mascot">🐻</div>
+ <h2>أهلاً بك في أكاديمية English World!</h2>
+ <p>رحلتك لتعلم الإنجليزية تبدأ من هنا.</p>
+ <button onclick="show('auth')">ابدأ رحلتك 🚀</button>
+</section>
+
+<!-- تسجيل الدخول -->
+<section id="auth" class="card hidden">
+ <h2>👋 أهلاً بيك!</h2>
+ <div class="row">
+  <button id="loginTab" onclick="authMode('login')">عندي حساب – تسجيل الدخول</button>
+  <button class="light" id="signupTab" onclick="authMode('signup')">حساب جديد</button>
+ </div>
+ <div id="loginForm">
+  <h3>تسجيل الدخول</h3>
+  <input id="loginName" placeholder="اسم المستخدم">
+  <input id="loginPass" type="password" placeholder="كلمة المرور">
+  <br><button onclick="login()">دخول</button>
+ </div>
+ <div id="signupForm" class="hidden">
+  <h3>إنشاء حساب جديد</h3>
+  <input id="newName" placeholder="اسم المستخدم">
+  <input id="newPass" type="password" placeholder="كلمة المرور">
+  <input id="newAge" type="number" min="3" max="16" placeholder="العمر">
+  <select id="newLevel">
+   <option value="">اختار المستوى</option>
+   <option value="little">Little Kids – 3 إلى 5</option>
+   <option value="beginner">Beginner – 6 إلى 9</option>
+   <option value="intermediate">Intermediate – 10 إلى 13</option>
+   <option value="advanced">Advanced – 14 إلى 16</option>
+  </select>
+  <br><button onclick="signup()">إنشاء الحساب</button>
+ </div>
+ <p id="authMessage"></p>
+ <button class="light" onclick="show('welcome')">رجوع</button>
+</section>
+
+<!-- لوحة الطالب -->
+<section id="dashboard" class="hidden">
+ <div class="hero">
+  <div class="mascot">🐻</div>
+  <h2 id="hello"></h2>
+  <span class="tag" id="levelTag"></span>
+  <p>⭐ نقاطك: <b id="score">0</b></p>
+  <p>الدروس المكتملة: <b id="completed">0</b></p>
+  <button class="orange" onclick="logout()">تسجيل الخروج</button>
+ </div>
+
+ <div class="card">
+  <h2>🗺️ أكاديمية التعلم</h2>
+  <div class="grid">
+   <div class="tile" onclick="openSection('vocabulary')"><span class="emoji">📚</span>قاموس الكلمات</div>
+   <div class="tile" onclick="openSection('grammar')"><span class="emoji">📖</span>شرح Grammar</div>
+   <div class="tile" onclick="openSection('quiz')"><span class="emoji">🧠</span>بنك التدريبات</div>
+   <div class="tile" onclick="openSection('sentences')"><span class="emoji">🔤</span>ترتيب الجمل</div>
+   <div class="tile" onclick="openSection('listening')"><span class="emoji">🎧</span>Listening</div>
+   <div class="tile" onclick="openSection('reading')"><span class="emoji">📕</span>Reading</div>
+   <div class="tile" onclick="openSection('writing')"><span class="emoji">✍️</span>Writing</div>
+   <div class="tile" onclick="openSection('review')"><span class="emoji">⭐</span>مراجعة كلماتي</div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>🏅 تقدمك التعليمي</h2>
+  <div class="bar"><div id="progressBar"></div></div>
+  <p class="small">كل تدريب تكمله يقربك من هدفك!</p>
+ </div>
+</section>
+
+<!-- قاموس الكلمات -->
+<section id="vocabulary" class="card hidden">
+ <button class="light" onclick="backHome()">⬅ الرئيسية</button>
+ <h2>📚 Vocabulary Bank – قاموس الكلمات</h2>
+ <p id="vocabDescription"></p>
+ <input id="vocabSearch" placeholder="ابحث عن كلمة..." oninput="renderWords()">
+ <div id="wordList"></div>
+</section>
+
+<!-- شرح القواعد -->
+<section id="grammar" class="card hidden">
+ <button class="light" onclick="backHome()">⬅ الرئيسية</button>
+ <h2>📖 Grammar Academy</h2>
+ <p id="grammarDescription"></p>
+ <div id="grammarLessons"></div>
+</section>
+
+<!-- الاختبارات -->
+<section id="quiz" class="card hidden">
+ <button class="light" onclick="backHome()">⬅ الرئيسية</button>
+ <h2>🧠 بنك التدريبات</h2>
+ <p>اختار نوع التدريب:</p>
+ <button onclick="startQuiz('vocab')">Vocabulary</button>
+ <button onclick="startQuiz('grammar')">Grammar</button>
+ <button onclick="startQuiz('mixed')">Mixed Challenge</button>
+ <hr>
+ <div id="quizArea"></div>
+ <p id="quizFeedback"></p>
+</section>
+
+<!-- ترتيب الجمل -->
+<section id="sentences" class="card hidden">
+ <button class="light" onclick="backHome()">⬅ الرئيسية</button>
+ <h2>🔤 Sentence Builder</h2>
+ <p>اضغط على الكلمات بالترتيب الصحيح لتكوين الجملة.</p>
+ <div id="sentenceArea"></div>
+ <p id="sentenceFeedback"></p>
+</section>
+
+<!-- الاستماع -->
+<section id="listening" class="card hidden">
+ <button class="light" onclick="backHome()">⬅ الرئيسية</button>
+ <h2>🎧 Listening Lab</h2>
+ <p>اسمع الكلمة واختار معناها الصحيح.</p>
+ <button class="orange" onclick="playListening()">🔊 استمع</button>
+ <div id="listeningArea"></div>
+ <p id="listeningFeedback"></p>
+</section>
+
+<!-- القراءة -->
+<section id="reading" class="card hidden">
+ <button class="light" onclick="backHome()">⬅ الرئيسية</button>
+ <h2>📕 Reading Library</h2>
+ <div id="readingArea"></div>
+ <p id="readingFeedback"></p>
+</section>
+
+<!-- الكتابة -->
+<section id="writing" class="card hidden">
+ <button class="light" onclick="backHome()">⬅ الرئيسية</button>
+ <h2>✍️ Writing Studio</h2>
+ <div id="writingArea"></div>
+</section>
+
+<!-- مراجعة الكلمات -->
+<section id="review" class="card hidden">
+ <button class="light" onclick="backHome()">⬅ الرئيسية</button>
+ <h2>⭐ الكلمات المحفوظة</h2>
+ <p>الكلمات التي حفظتها للمراجعة.</p>
+ <div id="savedWords"></div>
+</section>
+
+</main>
+<footer>English World Academy 🌈</footer>
+
+<script>
+const levels={
+ little:{
+  name:"Little Kids",
+  description:"تعلم الحروف والألوان والأرقام والكلمات الأساسية من خلال الصور والاستماع.",
+  vocab:[
+   ["🐱","Cat","قطة"],["🐶","Dog","كلب"],["🍎","Apple","تفاحة"],
+   ["☀️","Sun","شمس"],["🔴","Red","أحمر"],["🔵","Blue","أزرق"],
+   ["🐟","Fish","سمكة"],["🌸","Flower","زهرة"],["🍌","Banana","موز"],
+   ["⭐","Star","نجمة"],["🐰","Rabbit","أرنب"],["🚌","Bus","أتوبيس"]
+  ],
+  grammar:[
+   ["This is...","نستخدم This is للتحدث عن شيء قريب.","This is a cat. = هذه قطة."],
+   ["Colors","نتعلم أسماء الألوان.","The apple is red. = التفاحة حمراء."]
+  ],
+  sentences:[
+   ["I","am","happy"],["This","is","a","cat"],["It","is","red"],
+   ["I","like","milk"],["I","see","a","dog"]
+  ],
+  questions:[
+   ["Cat معناها؟",["قطة","كلب","سمكة"],0],
+   ["Red معناها؟",["أزرق","أحمر","أخضر"],1],
+   ["ما معنى Apple؟",["موز","تفاحة","برتقال"],1],
+   ["Sun معناها؟",["قمر","نجمة","شمس"],2],
+   ["ما معنى Dog؟",["كلب","قطة","أرنب"],0],
+   ["Blue معناها؟",["أصفر","أزرق","أحمر"],1],
+   ["ما معنى Fish؟",["طائر","سمكة","زهرة"],1],
+   ["Star معناها؟",["نجمة","شمس","قمر"],0],
+   ["ما معنى Flower؟",["شجرة","زهرة","فاكهة"],1],
+   ["Banana معناها؟",["تفاحة","موز","عنب"],1]
+  ],
+  story:"Tom has a cat. The cat is small. Tom loves his cat.",
+  storyQ:["What does Tom have?",["A cat","A dog","A bird"],0]
+ },
+ beginner:{
+  name:"Beginner",
+  description:"كلمات الحياة اليومية، تكوين جمل بسيطة، الضمائر، والأفعال الأساسية.",
+  vocab:[
+   ["🏫","School","مدرسة"],["👨","Father","أب"],["👩","Mother","أم"],
+   ["🏠","House","منزل"],["📚","Book","كتاب"],["🪑","Chair","كرسي"],
+   ["💧","Water","ماء"],["🍞","Bread","خبز"],["🚗","Car","سيارة"],
+   ["🌳","Tree","شجرة"],["🧑‍🤝‍🧑","Friend","صديق"],["🕒","Time","وقت"],
+   ["🏃","Run","يجري"],["🍽️","Eat","يأكل"],["💤","Sleep","ينام"]
+  ],
+  grammar:[
+   ["Verb to be","I am / He is / She is / They are. نستخدمها للتعريف والوصف.","She is happy. – They are students."],
+   ["Present Simple","نستخدم المضارع البسيط للعادات والحقائق. مع He/She/It نضيف s للفعل غالبًا.","I play football. / He plays football."],
+   ["Articles: a / an","نستخدم a قبل صوت ساكن و an قبل صوت متحرك.","a book – an apple"],
+   ["Have / Has","Have مع I/You/We/They، و Has مع He/She/It.","I have a bag. / She has a pen."]
+  ],
+  sentences:[
+   ["I","go","to","school"],["She","likes","apples"],["He","is","my","friend"],
+   ["We","play","football"],["My","mother","is","kind"],["They","have","a","car"]
+  ],
+  questions:[
+   ["She ___ happy.",["am","is","are"],1],
+   ["I ___ to school every day.",["go","goes","going"],0],
+   ["He ___ a blue bag.",["have","has","having"],1],
+   ["___ apple",["a","an","the"],1],
+   ["They ___ friends.",["is","am","are"],2],
+   ["What is the plural of book?",["bookes","books","book"],1],
+   ["My father ___ coffee.",["drink","drinks","drinking"],1],
+   ["We ___ English.",["study","studies","studying"],0],
+   ["___ is my sister.",["He","She","They"],1],
+   ["I have ___ orange.",["a","an","are"],1]
+  ],
+  story:"Mona is a student. She goes to school every morning. She likes English and reads a book after school.",
+  storyQ:["What does Mona like?",["Math","English","Art"],1]
+ },
+ intermediate:{
+  name:"Intermediate",
+  description:"أزمنة اللغة، المقارنة، أدوات الربط، المحادثات، القراءة والكتابة.",
+  vocab:[
+   ["🌍","Environment","البيئة"],["💡","Improve","يحسن"],["🎯","Goal","هدف"],
+   ["🧠","Knowledge","معرفة"],["🤝","Experience","خبرة"],["🌱","Develop","يطور"],
+   ["🔍","Discover","يكتشف"],["⏳","Opportunity","فرصة"],["💬","Conversation","محادثة"],
+   ["🏆","Achievement","إنجاز"],["⚖️","Compare","يقارن"],["📈","Increase","يزيد"],
+   ["🌿","Protect","يحمي"],["📝","Explain","يشرح"],["🔑","Solution","حل"]
+  ],
+  grammar:[
+   ["Present Simple vs Continuous","المضارع البسيط للعادات، والمستمر لما يحدث الآن.","I study every day. / I am studying now."],
+   ["Past Simple","لحدث انتهى في الماضي. الأفعال المنتظمة غالبًا تنتهي بـ ed.","She visited her aunt yesterday."],
+   ["Comparatives","نستخدم -er أو more للمقارنة بين شيئين حسب الصفة.","Ali is taller than Omar."],
+   ["Future with will","للتحدث عن المستقبل والتوقعات والقرارات.","I will travel tomorrow."],
+   ["Present Perfect","have/has + التصريف الثالث، لربط الماضي بالحاضر.","I have finished my homework."]
+  ],
+  sentences:[
+   ["I","have","finished","my","homework"],["She","was","reading","a","book"],
+   ["The","weather","is","warmer","today"],["We","will","visit","the","museum"],
+   ["They","have","lived","here","for","years"]
+  ],
+  questions:[
+   ["She ___ TV now.",["watches","is watching","watch"],1],
+   ["I ___ my homework yesterday.",["finish","finished","finishing"],1],
+   ["Ali is ___ than Omar.",["tall","taller","tallest"],1],
+   ["They ___ visit us tomorrow.",["will","did","have"],0],
+   ["I have ___ my work.",["finish","finished","finishing"],1],
+   ["While I ___, the phone rang.",["sleep","was sleeping","slept"],1],
+   ["He has lived here ___ 2020.",["for","since","at"],1],
+   ["This is the ___ film I have seen.",["good","better","best"],2],
+   ["If it rains, we ___ stay home.",["will","would","did"],0],
+   ["She is interested ___ music.",["on","at","in"],2]
+  ],
+  story:"Last summer, Sara visited a small village. She met new friends and learned about the local environment. She decided to help protect the trees.",
+  storyQ:["What did Sara decide to protect?",["The trees","The cars","The shops"],0]
+ },
+ advanced:{
+  name:"Advanced",
+  description:"قواعد متقدمة، مفردات أكاديمية، قراءة تحليلية، كتابة ومحادثات متقدمة.",
+  vocab:[
+   ["🧩","Complex","معقد"],["🔬","Research","بحث"],["📊","Evidence","دليل"],
+   ["⚖️","Consequence","نتيجة"],["🧭","Perspective","وجهة نظر"],["📝","Interpret","يفسر"],
+   ["🌐","Significant","مهم / ملحوظ"],["🔎","Analyze","يحلل"],["🤔","Assumption","افتراض"],
+   ["💭","Approach","نهج / طريقة"],["📚","Comprehensive","شامل"],["🔄","Nevertheless","ومع ذلك"],
+   ["🎯","Achieve","يحقق"],["🧠","Awareness","وعي"],["🌱","Sustainable","مستدام"]
+  ],
+  grammar:[
+   ["Conditionals","الجمل الشرطية: Zero للحقائق، First للمستقبل المحتمل، Second للافتراض.","If you heat ice, it melts. / If I had time, I would travel."],
+   ["Passive Voice","نستخدم المبني للمجهول عندما يكون التركيز على الفعل أو المتلقي.","The project was completed yesterday."],
+   ["Reported Speech","نقل الكلام دون استخدام نفس الكلمات حرفيًا.","He said that he was tired."],
+   ["Relative Clauses","نستخدم who/which/that لإضافة معلومات عن الاسم.","The girl who won is my friend."],
+   ["Modal Verbs","أفعال مثل must, might, should للتعبير عن الضرورة والاحتمال والنصيحة.","You should revise. / It might rain."]
+  ],
+  sentences:[
+   ["The","report","was","written","by","the","students"],
+   ["If","I","had","more","time","I","would","learn","French"],
+   ["She","said","that","she","was","busy"],
+   ["The","book","which","I","bought","is","interesting"],
+   ["You","should","consider","the","available","evidence"]
+  ],
+  questions:[
+   ["If I ___ rich, I would travel.",["am","were","will be"],1],
+   ["The letter ___ yesterday.",["sent","was sent","is sending"],1],
+   ["He said he ___ tired.",["is","was","will"],1],
+   ["The woman ___ lives here is a doctor.",["which","who","where"],1],
+   ["You ___ wear a seat belt.",["must","might","would"],0],
+   ["Despite ___ tired, she continued.",["be","being","was"],1],
+   ["The results ___ announced tomorrow.",["will be","will","are being"],0],
+   ["I wish I ___ more time.",["have","had","will have"],1],
+   ["Neither answer ___ correct.",["are","were","is"],2],
+   ["By next year, I ___ the course.",["will complete","will have completed","completed"],1]
+  ],
+  story:"Scientific research often requires patience and careful analysis. A good researcher examines evidence, considers different perspectives, and avoids making conclusions based on assumptions alone.",
+  storyQ:["What should a good researcher examine?",["Evidence","Rumours","Assumptions only"],0]
+ }
+};
+
+let currentUser=null;
+let currentQuestions=[];
+let questionPosition=0;
+let currentQuizType="";
+let chosenSentence=[];
+let saved=new Set();
+let completed=new Set();
+
+function show(id){
+ document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+function authMode(mode){
+ document.getElementById("loginForm").classList.toggle("hidden",mode!=="login");
+ document.getElementById("signupForm").classList.toggle("hidden",mode!=="signup");
+ document.getElementById("loginTab").className=mode==="login"?"":"light";
+ document.getElementById("signupTab").className=mode==="signup"?"":"light";
+ document.getElementById("authMessage").textContent="";
+}
+function getAccounts(){
+ try{return JSON.parse(localStorage.getItem("ewa_accounts")||"{}")}
+ catch(e){return {}}
+}
+function signup(){
+ let name=document.getElementById("newName").value.trim();
+ let pass=document.getElementById("newPass").value;
+ let age=Number(document.getElementById("newAge").value);
+ let level=document.getElementById("newLevel").value;
+ let msg=document.getElementById("authMessage");
+ if(!name||pass.length<4||age<3||age>16||!level){
+  msg.textContent="اكتبي الاسم، وكلمة مرور 4 أحرف على الأقل، والعمر والمستوى.";
+  return;
+ }
+ let accounts=getAccounts();
+ let key=name.toLowerCase();
+ if(accounts[key]){msg.textContent="الاسم ده مسجل قبل كده. جربي تسجيل الدخول.";return}
+ accounts[key]={name,pass,age,level,points:0,saved:[],completed:[]};
+ localStorage.setItem("ewa_accounts",JSON.stringify(accounts));
+ currentUser=key;
+ loadUser();
+}
+function login(){
+ let name=document.getElementById("loginName").value.trim();
+ let pass=document.getElementById("loginPass").value;
+ let accounts=getAccounts();
+ let key=name.toLowerCase();
+ if(!accounts[key]||accounts[key].pass!==pass){
+  document.getElementById("authMessage").textContent="الاسم أو كلمة المرور غير صحيحة.";
+  return;
+ }
+ currentUser=key;loadUser();
+}
+function loadUser(){
+ let u=getAccounts()[currentUser];
+ saved=new Set(u.saved||[]);
+ completed=new Set(u.completed||[]);
+ document.getElementById("hello").textContent="أهلاً يا "+u.name+"! 🌟";
+ document.getElementById("levelTag").textContent=levels[u.level].name+" • العمر "+u.age;
+ updateDashboard();show("dashboard");
+}
+function logout(){currentUser=null;show("welcome")}
+function saveUser(){
+ if(!currentUser)return;
+ let accounts=getAccounts(),u=accounts[currentUser];
+ u.saved=[...saved];u.completed=[...completed];
+ localStorage.setItem("ewa_accounts",JSON.stringify(accounts));
+}
+function updateDashboard(){
+ let u=getAccounts()[currentUser];if(!u)return;
+ document.getElementById("score").textContent=u.points;
+ document.getElementById("completed").textContent=completed.size;
+ document.getElementById("progressBar").style.width=Math.min(100,completed.size*10)+"%";
+}
+function award(points,lesson){
+ let accounts=getAccounts(),u=accounts[currentUser];
+ u.points+=points;completed.add(lesson);saveUser();
+ localStorage.setItem("ewa_accounts",JSON.stringify(accounts));
+ updateDashboard();
+}
+function backHome(){saveUser();show("dashboard")}
+function openSection(id){
+ show(id);
+ if(id==="vocabulary")renderWords();
+ if(id==="grammar")renderGrammar();
+ if(id==="sentences")sentenceGame();
+ if(id==="reading")renderReading();
+ if(id==="writing")renderWriting();
+ if(id==="review")renderSaved();
+ if(id==="quiz")document.getElementById("quizArea").innerHTML="";
+ if(id==="listening")listeningGame();
+}
+function getLevel(){return levels[getAccounts()[currentUser].level]}
+
+function renderWords(){
+ let level=getLevel(),query=document.getElementById("vocabSearch").value.toLowerCase();
+ document.getElementById("vocabDescription").textContent="كلمات مناسبة لمستواك: "+level.name;
+ let box=document.getElementById("wordList");box.innerHTML="";
+ level.vocab.filter(w=>(w[1]+" "+w[2]).toLowerCase().includes(query)).forEach(w=>{
+  let div=document.createElement("div");div.className="wordcard";
+  let top=document.createElement("div");top.innerHTML="<span style='font-size:32px'>"+w[0]+"</span> <b>"+w[1]+"</b> — "+w[2];
+  let speakBtn=document.createElement("button");speakBtn.textContent="🔊 اسمع";speakBtn.onclick=()=>speak(w[1]);
+  let saveBtn=document.createElement("button");saveBtn.className="gold";
+  saveBtn.textContent=saved.has(w[1])?"✓ محفوظة":"☆ احفظ الكلمة";
+  saveBtn.onclick=()=>{
+   if(saved.has(w[1]))saved.delete(w[1]);else saved.add(w[1]);
+   saveUser();renderWords();
+  };
+  div.append(top,speakBtn,saveBtn);box.appendChild(div);
+ });
+ if(!box.children.length)box.textContent="مفيش كلمات مطابقة للبحث.";
+}
+function renderSaved(){
+ let box=document.getElementById("savedWords");box.innerHTML="";
+ let vocab=getLevel().vocab.filter(w=>saved.has(w[1]));
+ if(!vocab.length){box.textContent="لسه مفيش كلمات محفوظة. روحي قاموس الكلمات واحفظي كلماتك.";return}
+ vocab.forEach(w=>{
+  let div=document.createElement("div");div.className="wordcard";
+  div.textContent=w[0]+" "+w[1]+" — "+w[2]+" ";
+  let b=document.createElement("button");b.textContent="🔊";b.onclick=()=>speak(w[1]);
+  div.appendChild(b);box.appendChild(div);
+ });
+}
+function renderGrammar(){
+ let level=getLevel();document.getElementById("grammarDescription").textContent="دروس القواعد الخاصة بمستوى "+level.name;
+ let box=document.getElementById("grammarLessons");box.innerHTML="";
+ level.grammar.forEach((g,i)=>{
+  let div=document.createElement("div");div.className="lesson";
+  let h=document.createElement("h3");h.textContent=(i+1)+". "+g[0];
+  let p=document.createElement("p");p.textContent=g[1];
+  let ex=document.createElement("p");ex.innerHTML="<b>Example:</b> "+g[2];
+  let b=document.createElement("button");b.textContent="اختبر فهمك";
+  b.onclick=()=>{startQuiz("grammar");show("quiz")};
+  div.append(h,p,ex,b);box.appendChild(div);
+ });
+}
+
+function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function startQuiz(type){
+ currentQuizType=type;
+ let level=getLevel();
+ let all=level.questions.map((q,i)=>({q,i}));
+ currentQuestions=shuffle(all).slice(0,Math.min(10,all.length));
+ questionPosition=0;
+ document.getElementById("quizFeedback").textContent="";
+ show("quiz");renderQuestion();
+}
+function renderQuestion(){
+ let box=document.getElementById("quizArea");box.innerHTML="";
+ if(questionPosition>=currentQuestions.length){
+  box.innerHTML="<h3>🎉 خلصت الجولة!</h3><p>أجبت على "+currentQuestions.length+" أسئلة.</p>";
+  let b=document.createElement("button");b.textContent="جولة جديدة بأسئلة عشوائية";b.onclick=()=>startQuiz(currentQuizType);
+  box.appendChild(b);award(20,"quiz-"+Date.now());return;
+ }
+ let q=currentQuestions[questionPosition].q;
+ let title=document.createElement("p");title.textContent="السؤال "+(questionPosition+1)+" من "+currentQuestions.length;
+ let question=document.createElement("h3");question.textContent=q[0];
+ box.append(title,question);
+ q[1].forEach((ans,i)=>{
+  let b=document.createElement("button");b.className="answer";b.textContent=ans;
+  b.onclick=()=>{
+   if(i===q[2]){
+    document.getElementById("quizFeedback").textContent="إجابة صحيحة! ⭐";
+    addUserPoints(5);
+   }else document.getElementById("quizFeedback").textContent="مش مشكلة، الإجابة الصحيحة: "+q[1][q[2]];
+   [...box.querySelectorAll("button")].forEach(x=>x.disabled=true);
+   setTimeout(()=>{questionPosition++;document.getElementById("quizFeedback").textContent="";renderQuestion()},950);
+  };
+  box.appendChild(b);
+ });
+}
+function addUserPoints(n){
+ let accounts=getAccounts();accounts[currentUser].points+=n;
+ localStorage.setItem("ewa_accounts",JSON.stringify(accounts));updateDashboard();
+}
+
+function sentenceGame(){
+ let sentences=getLevel().sentences;
+ let index=Math.floor(Math.random()*sentences.length);
+ let sentence=sentences[index];
+ chosenSentence=[];
+ let scrambled=shuffle(sentence.map((w,i)=>({word:w,id:i})));
+ let box=document.getElementById("sentenceArea");box.innerHTML="";
+ let prompt=document.createElement("h3");prompt.textContent="كوّن الجملة الصحيحة:";
+ let chosen=document.createElement("div");chosen.id="chosenWords";chosen.className="wordcard";chosen.style.minHeight="65px";
+ let choices=document.createElement("div");choices.id="sentenceChoices";
+ let result=document.getElementById("sentenceFeedback");result.textContent="";
+ box.append(prompt,chosen,choices);
+ scrambled.forEach(item=>{
+  let b=document.createElement("button");b.className="light";b.textContent=item.word;
+  b.onclick=()=>{
+   if(b.disabled)return;
+   chosenSentence.push(item);
+   b.disabled=true;drawChosenSentence();
+  };
+  choices.appendChild(b);
+ });
+ let check=document.createElement("button");check.className="green";check.textContent="تحقق من الجملة";check.onclick=checkSentence;
+ let reset=document.createElement("button");reset.className="orange";reset.textContent="إعادة المحاولة";reset.onclick=sentenceGame;
+ box.append(check,reset);
+ function drawChosenSentence(){
+  chosen.innerHTML="";
+  chosenSentence.forEach((item,pos)=>{
+   let b=document.createElement("button");b.className="gold";b.textContent=item.word;
+   b.onclick=()=>{
+    chosenSentence.splice(pos,1);
+    let buttons=[...choices.querySelectorAll("button")];
+    let original=scrambled.findIndex(x=>x.id===item.id);
+    if(buttons[original])buttons[original].disabled=false;
+    drawChosenSentence();
+   };
+   chosen.appendChild(b);
+  });
+ }
+ window.checkSentence=function(){
+  let answer=chosenSentence.map(x=>x.word).join(" ");
+  if(answer===sentence.join(" ")){
+   result.textContent="ممتاز! الجملة صحيحة 🎉";
+   award(15,"sentence-"+Date.now());
+  }else result.textContent="لسه مش مظبوطة، جرب ترتب الكلمات تاني.";
+ };
+}
+
+function listeningGame(){
+ let vocab=getLevel().vocab;
+ let item=vocab[Math.floor(Math.random()*vocab.length)];
+ let box=document.getElementById("listeningArea");box.innerHTML="";
+ let b=document.createElement("button");b.className="orange";b.textContent="🔊 اسمع الكلمة";
+ b.onclick=()=>speak(item[1]);box.appendChild(b);
+ let options=shuffle([item,...shuffle(vocab.filter(x=>x!==item)).slice(0,2)]);
+ options.forEach(w=>{
+  let a=document.createElement("button");a.className="answer";a.textContent=w[0]+" "+w[2];
+  a.onclick=()=>{
+   if(w===item){document.getElementById("listeningFeedback").textContent="أحسنت! ⭐";award(5,"listen-"+Date.now())}
+   else document.getElementById("listeningFeedback").textContent="حاول مرة تانية.";
+  };
+  box.appendChild(a);
+ });
+ document.getElementById("listeningFeedback").textContent="";
+}
+function playListening(){listeningGame()}
+
+function renderReading(){
+ let l=getLevel(),box=document.getElementById("readingArea");box.innerHTML="";
+ let p=document.createElement("p");p.style.lineHeight="2";p.style.fontSize="19px";p.textContent=l.story;
+ let speakBtn=document.createElement("button");speakBtn.className="orange";speakBtn.textContent="🔊 استمع للنص";speakBtn.onclick=()=>speak(l.story);
+ let q=document.createElement("h3");q.textContent=l.storyQ[0];
+ box.append(p,speakBtn,q);
+ l.storyQ[1].forEach((a,i)=>{
+  let b=document.createElement("button");b.className="answer";b.textContent=a;
+  b.onclick=()=>{
+   if(i===l.storyQ[2]){document.getElementById("readingFeedback").textContent="إجابة صحيحة!";award(10,"reading-"+Date.now())}
+   else document.getElementById("readingFeedback").textContent="اقرأ النص مرة تانية وحاول.";
+  };
+  box.appendChild(b);
+ });
+}
+function renderWriting(){
+ let box=document.getElementById("writingArea");box.innerHTML="";
+ let prompt=document.createElement("h3");prompt.textContent="اكتب جملة إنجليزية عن نفسك.";
+ let hint=document.createElement("p");hint.textContent="مثال: I like reading.";
+ let area=document.createElement("textarea");area.id="writingAnswer";area.placeholder="اكتب جملتك هنا...";
+ area.style.cssText="width:100%;min-height:110px;padding:12px;border:2px solid #e5def8;border-radius:12px;font:16px Tahoma";
+ let result=document.createElement("p");result.id="writingResult";
+ let b=document.createElement("button");b.textContent="احفظ كتابتي";
+ b.onclick=()=>{
+  if(area.value.trim().length<5){result.textContent="اكتب جملة أطول شوية.";return}
+  result.textContent="تم حفظ كتابتك على هذا الجهاز. ⭐";
+  localStorage.setItem("ewa_writing_"+currentUser,area.value);
+  award(5,"writing-"+Date.now());
+ };
+ box.append(prompt,hint,area,b,result);
+}
+function speak(text){
+ if(!("speechSynthesis" in window)){alert("النطق غير متاح في المتصفح.");return}
+ speechSynthesis.cancel();
+ let u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.85;speechSynthesis.speak(u);
+}
+</script>
+</body>
+</html>
